@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Talhões Agrícolas — Sistema de Mapeamento</title>
+
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<!-- ═══ HEADER COM NAVEGAÇÃO ══════════════════════════════════════════════════ -->
+<header class="app-header">
+  <div class="app-logo">
+    <span class="logo-icon">🌾</span>
+    <div class="logo-text">
+      <h1>Talhões Agrícolas</h1>
+      <span>Sistema de Mapeamento</span>
+    </div>
+  </div>
+
+  <nav class="main-nav">
+    <button class="nav-tab active" data-tab="area-geral">
+      <svg width="14" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+      AREA GERAL
+    </button>
+    <button class="nav-tab" data-tab="ordem-corte">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+      ORDEM DE CORTE
+    </button>
+  </nav>
+
+  <div class="header-status">
+    <span class="status-dot" id="globalStatusDot"></span>
+    <span id="globalStatusText">Carregando...</span>
+  </div>
+</header>
+
+<!-- ═══ CORPO PRINCIPAL ════════════════════════════════════════════════════════ -->
+<div class="app-body">
+
+  <!-- ─── ABA: AREA GERAL ────────────────────────────────────────────────── -->
+  <div class="tab-panel active" id="tab-area-geral">
+
+    <aside class="sidebar" id="sidebarAG">
+      <div class="sidebar-header">
+        <div class="sidebar-title">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+          Área Geral
+        </div>
+        <button class="sidebar-toggle" id="sidebarToggleAG" title="Ocultar painel">‹</button>
+      </div>
+
+      <div class="status-bar">
+        <span class="status-dot" id="statusDotAG"></span>
+        <span id="statusTextAG">Carregando...</span>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-value" id="statFeaturesAG">—</div>
+          <div class="stat-label">Talhões</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value" id="statFazendasAG">—</div>
+          <div class="stat-label">Fazendas</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value" id="statMatchedAG">—</div>
+          <div class="stat-label">Com dados</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value" id="statAreaAG">—</div>
+          <div class="stat-label">Área total (ha)</div>
+        </div>
+      </div>
+
+      <div class="filter-section collapsible">
+        <div class="filter-label">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+          Filtrar por Fazenda
+          <span class="collapse-icon">▾</span>
+        </div>
+        <div class="filter-body">
+          <div class="search-wrap">
+            <svg class="search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="text" id="searchInputAG" class="search-input" placeholder="Buscar fazenda..." autocomplete="off" />
+          </div>
+          <select id="fazendaSelectAG" class="select-field">
+            <option value="">Todas as fazendas</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="filter-section collapsible">
+        <div class="filter-label">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          Filtrar por Estágio
+          <span class="collapse-icon">▾</span>
+        </div>
+        <div class="filter-body">
+          <div class="estagio-filters" id="estagioFiltersAG"></div>
+        </div>
+      </div>
+
+      <div class="filter-section collapsible">
+        <div class="filter-label">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 2a10 10 0 1 0 0 20A10 10 0 0 0 12 2z"/><path d="M12 8v4l3 3"/>
+          </svg>
+          Filtrar por Variedade
+          <span class="collapse-icon">▾</span>
+        </div>
+        <div class="filter-body">
+          <div class="estagio-filters" id="variedadeFiltersAG"></div>
+        </div>
+      </div>
+
+      <div class="filter-section collapsible">
+        <div class="filter-label">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+          Estilo do Mapa
+          <span class="collapse-icon">▾</span>
+        </div>
+        <div class="filter-body">
+          <div class="map-style-chips" id="mapStyleFiltersAG"></div>
+        </div>
+      </div>
+
+      <div class="update-info">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+        <span id="updateTextAG">—</span>
+      </div>
+    </aside>
+
+    <button class="sidebar-open-btn" id="sidebarOpenBtnAG" title="Abrir painel">›</button>
+
+    <main class="map-wrapper">
+      <div id="mapAreaGeral"></div>
+      <div class="loading-overlay" id="loadingOverlayAG">
+        <div class="loading-spinner"></div>
+        <div class="loading-text">Carregando mapa...</div>
+      </div>
+      <div class="update-badge" id="updateBadgeAG"><span>🔄 Dados atualizados!</span></div>
+    </main>
+
+  </div><!-- /tab-area-geral -->
+
+  <!-- ─── ABA: ORDEM DE CORTE ───────────────────────────────────────────── -->
+  <div class="tab-panel" id="tab-ordem-corte">
+
+    <aside class="sidebar" id="sidebarOC">
+      <div class="sidebar-header">
+        <div class="sidebar-title">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+          Ordem de Corte
+        </div>
+        <button class="sidebar-toggle" id="sidebarToggleOC" title="Ocultar painel">‹</button>
+      </div>
+
+      <div class="status-bar">
+        <span class="status-dot" id="statusDotOC"></span>
+        <span id="statusTextOC">Aguardando...</span>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-value" id="statFeaturesOC">—</div>
+          <div class="stat-label">Talhões</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value" id="statFazendasOC">—</div>
+          <div class="stat-label">Fazendas</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value" id="statOCsOC">—</div>
+          <div class="stat-label">Ordens OC</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value" id="statAreaOC">—</div>
+          <div class="stat-label">Área total (ha)</div>
+        </div>
+      </div>
+
+      <div class="filter-section collapsible">
+        <div class="filter-label">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+          Filtrar por Fazenda
+          <span class="collapse-icon">▾</span>
+        </div>
+        <div class="filter-body">
+          <div class="search-wrap">
+            <svg class="search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="text" id="searchInputOC" class="search-input" placeholder="Buscar fazenda..." autocomplete="off" />
+          </div>
+          <select id="fazendaSelectOC" class="select-field">
+            <option value="">Todas as fazendas</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="filter-section collapsible">
+        <div class="filter-label">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+          Filtrar por OC
+          <span class="collapse-icon">▾</span>
+        </div>
+        <div class="filter-body">
+          <div class="estagio-filters" id="ocFiltersOC"></div>
+        </div>
+      </div>
+
+      <div class="filter-section collapsible">
+        <div class="filter-label">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+          Estilo do Mapa
+          <span class="collapse-icon">▾</span>
+        </div>
+        <div class="filter-body">
+          <div class="map-style-chips" id="mapStyleFiltersOC"></div>
+        </div>
+      </div>
+
+      <div class="update-info">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+        <span id="updateTextOC">—</span>
+      </div>
+    </aside>
+
+    <button class="sidebar-open-btn" id="sidebarOpenBtnOC" title="Abrir painel">›</button>
+
+    <main class="map-wrapper">
+      <div id="mapOrdemCorte"></div>
+      <div class="loading-overlay" id="loadingOverlayOC">
+        <div class="loading-spinner"></div>
+        <div class="loading-text">Carregando mapa...</div>
+      </div>
+      <div class="update-badge" id="updateBadgeOC"><span>🔄 Dados atualizados!</span></div>
+    </main>
+
+  </div><!-- /tab-ordem-corte -->
+
+</div><!-- /app-body -->
+
+<div class="offline-banner" id="offlineBanner">
+  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+    <line x1="1" y1="1" x2="23" y2="23"/>
+    <path d="M16.72 11.06A10.94 10.94 0 0 1 19 12.55M5 12.55a10.94 10.94 0 0 1 5.17-2.39M10.71 5.05A16 16 0 0 1 22.56 9M1.42 9a15.91 15.91 0 0 1 4.7-2.88M8.53 16.11a6 6 0 0 1 6.95 0M12 20h.01"/>
+  </svg>
+  Modo offline — exibindo dados em cache
+</div>
+
+<div id="globalColorPicker">
+  <input type="color" id="globalColorInput" />
+  <div id="globalColorGrid"></div>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script src="labelEngine.js"></script>
+<script src="mapaAreaGeral.js"></script>
+<script src="mapaOrdemCorte.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

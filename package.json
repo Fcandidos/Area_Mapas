@@ -1,0 +1,17 @@
+{
+  "name": "talhoes-agricolas",
+  "version": "1.0.0",
+  "description": "Sistema de visualização de talhões agrícolas em mapa interativo",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "dependencies": {},
+  "engines": {
+    "node": ">=16.0.0"
+  },
+  "keywords": ["agro", "gis", "leaflet", "shapefile", "geojson"],
+  "author": "",
+  "license": "MIT"
+}

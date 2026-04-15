@@ -1,0 +1,27 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python3:*)",
+      "Bash(node -e ':*)",
+      "Bash(node server.js)",
+      "Bash(curl -s http://localhost:3000/api/status)",
+      "Bash(node --check \"C:\\\\Users\\\\fabio\\\\Desktop\\\\Cadastros de Fazendas\\\\public\\\\mapaAreaGeral.js\")",
+      "Bash(node --check \"C:\\\\Users\\\\fabio\\\\Desktop\\\\Cadastros de Fazendas\\\\public\\\\mapaOrdemCorte.js\")",
+      "Bash(node --check \"C:\\\\Users\\\\fabio\\\\Desktop\\\\Cadastros de Fazendas\\\\public\\\\app.js\")",
+      "Bash(node --check \"C:\\\\Users\\\\fabio\\\\Desktop\\\\Cadastros de Fazendas\\\\server.js\")",
+      "Bash(curl -s http://localhost:3000/api/dados2)",
+      "Bash(netstat -ano)",
+      "Bash(xargs -r kill -9)",
+      "Bash(lsof -ti:3000)",
+      "Bash(powershell.exe:*)",
+      "Bash(node --check \"C:/Users/fabio/Desktop/Cadastros de Fazendas/public/mapaOrdemCorte.js\")",
+      "Bash(node --check \"C:/Users/fabio/Desktop/Cadastros de Fazendas/public/mapaAreaGeral.js\")",
+      "Bash(node --check public/mapaAreaGeral.js)",
+      "Bash(node --check public/mapaOrdemCorte.js)",
+      "Bash(node --check public/app.js)",
+      "Bash(node --check public/sw.js)",
+      "Bash(curl -s -o /dev/null -w \"%{http_code}\" http://localhost:3000/)",
+      "Bash(node --check \"C:/Users/fabio/Desktop/Cadastros de Fazendas/public/app.js\")"
+    ]
+  }
+}
